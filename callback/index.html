@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vehicle Bridge — Callback</title>
+  <style>
+    body {
+      margin: 2rem auto;
+      max-width: 52rem;
+      padding: 0 1rem;
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+      color: #111;
+    }
+    .param {
+      margin: 1.25rem 0;
+    }
+    .label {
+      display: block;
+      margin-bottom: 0.35rem;
+      font-size: 0.95rem;
+      color: #333;
+    }
+    .value {
+      display: block;
+      margin: 0;
+      padding: 0.75rem 0.85rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.35rem;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: break-all;
+      user-select: all;
+      -webkit-user-select: all;
+      background: #f4f4f4;
+      border: 1px solid #ccc;
+    }
+    button {
+      margin-top: 0.5rem;
+      padding: 0.55rem 0.9rem;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:disabled {
+      cursor: default;
+      opacity: 0.55;
+    }
+    #copy-status {
+      margin-left: 0.6rem;
+      font-size: 0.95rem;
+    }
+  </style>
+</head>
+<body>
+  <h1>OAuth callback</h1>
+  <p>Query parameters from this page’s URL. Nothing is sent anywhere.</p>
+
+  <div class="param">
+    <span class="label">code</span>
+    <code class="value" id="code"></code>
+    <button type="button" id="copy-code">Copy code</button>
+    <span id="copy-status" aria-live="polite"></span>
+  </div>
+
+  <div class="param">
+    <span class="label">state</span>
+    <code class="value" id="state"></code>
+  </div>
+
+  <div class="param">
+    <span class="label">error</span>
+    <code class="value" id="error"></code>
+  </div>
+
+  <div class="param">
+    <span class="label">error_description</span>
+    <code class="value" id="error_description"></code>
+  </div>
+
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var names = ["code", "state", "error", "error_description"];
+      var values = {};
+
+      names.forEach(function (name) {
+        var value = params.get(name);
+        values[name] = value === null ? "" : value;
+        document.getElementById(name).textContent = value === null ? "(not present)" : value;
+      });
+
+      var copyButton = document.getElementById("copy-code");
+      var copyStatus = document.getElementById("copy-status");
+
+      if (!values.code) {
+        copyButton.disabled = true;
+      }
+
+      copyButton.addEventListener("click", function () {
+        if (!values.code) {
+          return;
+        }
+
+        function showCopied() {
+          copyStatus.textContent = "Copied";
+        }
+
+        function showFailed() {
+          copyStatus.textContent = "Copy failed — select the code and copy it manually";
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(values.code).then(showCopied, showFailed);
+          return;
+        }
+
+        var range = document.createRange();
+        range.selectNodeContents(document.getElementById("code"));
+        var selection = window.getSelection();
+        selection.removeAllRanges();
+        selection.addRange(range);
+        try {
+          if (document.execCommand("copy")) {
+            showCopied();
+          } else {
+            showFailed();
+          }
+        } catch (err) {
+          showFailed();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
